@@ -20,11 +20,17 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    # environment:
+    #   name: github-pages
+    #   url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -34,14 +40,6 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Build website
-        run: uv run mkdocs build --strict
+      - name: Build and deploy website
+        run: uv run mkdocs gh-deploy --strict
 
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/
-
-      - name: Deploy website
-        id: deployment
-        uses: actions/deploy-pages@v4
